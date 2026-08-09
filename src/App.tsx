@@ -1,6 +1,8 @@
 import { useState } from "react";
 import * as api from "./lib/api";
 import type { AuthUser } from "./lib/api";
+import Navbar from "./components/Navbar";
+import LandingPage from "./components/LandingPage";
 import LoginForm from "./components/LoginForm";
 import RegisterForm from "./components/RegisterForm";
 import Dashboard from "./components/Dashboard";
@@ -24,7 +26,7 @@ function loadSession(): Session | null {
 
 function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
-  const [view, setView] = useState<"login" | "register">("login");
+  const [view, setView] = useState<"landing" | "login" | "register">("landing");
 
   const handleLogin = async (email: string, password: string) => {
     const res = await api.login(email, password);
@@ -42,14 +44,35 @@ function App() {
     setSession(null);
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      {session ? (
+  if (session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
         <Dashboard token={session.token} user={session.user} onLogout={handleLogout} />
-      ) : view === "login" ? (
-        <LoginForm onSubmit={handleLogin} onSwitchToRegister={() => setView("register")} />
-      ) : (
-        <RegisterForm onSubmit={handleRegister} onSwitchToLogin={() => setView("login")} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar onLogoClick={() => setView("landing")} onLoginClick={() => setView("login")} />
+
+      {view === "landing" && (
+        <LandingPage
+          onGetStarted={() => setView("register")}
+          onLogin={() => setView("login")}
+        />
+      )}
+
+      {view === "login" && (
+        <div className="flex items-center justify-center px-4 py-16">
+          <LoginForm onSubmit={handleLogin} onSwitchToRegister={() => setView("register")} />
+        </div>
+      )}
+
+      {view === "register" && (
+        <div className="flex items-center justify-center px-4 py-16">
+          <RegisterForm onSubmit={handleRegister} onSwitchToLogin={() => setView("login")} />
+        </div>
       )}
     </div>
   );
