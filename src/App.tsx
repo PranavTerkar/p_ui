@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import * as api from "./lib/api";
 import type { AuthUser } from "./lib/api";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import LandingPage from "./components/LandingPage";
 import LoginForm from "./components/LoginForm";
 import RegisterForm from "./components/RegisterForm";
@@ -26,12 +28,13 @@ function loadSession(): Session | null {
 
 function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
-  const [view, setView] = useState<"landing" | "login" | "register">("landing");
+  const navigate = useNavigate();
 
   const handleLogin = async (email: string, password: string) => {
     const res = await api.login(email, password);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(res));
     setSession(res);
+    navigate("/dashboard");
   };
 
   const handleRegister = async (name: string, email: string, password: string) => {
@@ -42,38 +45,62 @@ function App() {
   const handleLogout = () => {
     localStorage.removeItem(STORAGE_KEY);
     setSession(null);
+    navigate("/");
   };
 
-  if (session) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-        <Dashboard token={session.token} user={session.user} onLogout={handleLogout} />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar onLogoClick={() => setView("landing")} onLoginClick={() => setView("login")} />
+    <div className="flex min-h-screen flex-col bg-gray-50">
+      <Navbar isAuthenticated={!!session} />
 
-      {view === "landing" && (
-        <LandingPage
-          onGetStarted={() => setView("register")}
-          onLogin={() => setView("login")}
-        />
-      )}
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/landing" element={<Navigate to="/" replace />} />
 
-      {view === "login" && (
-        <div className="flex items-center justify-center px-4 py-16">
-          <LoginForm onSubmit={handleLogin} onSwitchToRegister={() => setView("register")} />
-        </div>
-      )}
+          <Route
+            path="/login"
+            element={
+              session ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <div className="flex items-center justify-center px-4 py-16">
+                  <LoginForm onSubmit={handleLogin} onSwitchToRegister={() => navigate("/register")} />
+                </div>
+              )
+            }
+          />
 
-      {view === "register" && (
-        <div className="flex items-center justify-center px-4 py-16">
-          <RegisterForm onSubmit={handleRegister} onSwitchToLogin={() => setView("login")} />
-        </div>
-      )}
+          <Route
+            path="/register"
+            element={
+              session ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <div className="flex items-center justify-center px-4 py-16">
+                  <RegisterForm onSubmit={handleRegister} onSwitchToLogin={() => navigate("/login")} />
+                </div>
+              )
+            }
+          />
+
+          <Route
+            path="/dashboard"
+            element={
+              session ? (
+                <div className="flex items-center justify-center px-4 py-16">
+                  <Dashboard token={session.token} user={session.user} onLogout={handleLogout} />
+                </div>
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+
+      <Footer />
     </div>
   );
 }
