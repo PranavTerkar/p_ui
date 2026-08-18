@@ -1,0 +1,63 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+
+type CreateApiKeyFormProps = {
+  organizationName: string;
+  onSubmit: (name: string) => Promise<void>;
+};
+
+function CreateApiKeyForm({ organizationName, onSubmit }: CreateApiKeyFormProps) {
+  const [name, setName] = useState("Default key");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await onSubmit(name);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create API key");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="w-full">
+      <p className="text-sm text-gray-600">
+        No API key yet for <span className="font-medium text-gray-900">{organizationName}</span>.
+        Create one to authenticate requests to{" "}
+        <code className="rounded bg-gray-100 px-1">POST /v1/events</code>.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-4 rounded-lg border border-gray-100 bg-white p-6 shadow-sm">
+        {error && (
+          <div className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>
+        )}
+
+        <label className="block mb-4">
+          <span className="block text-sm font-medium text-gray-700 mb-1">Key name</span>
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-800"
+          />
+        </label>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-md bg-gray-900 py-2 text-white font-medium disabled:opacity-50"
+        >
+          {loading ? "Creating..." : "Create API key"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default CreateApiKeyForm;

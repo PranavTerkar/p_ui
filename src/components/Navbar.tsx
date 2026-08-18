@@ -16,13 +16,16 @@ function Navbar({ isAuthenticated }: NavbarProps) {
         </Link>
 
         <div className="hidden items-center gap-8 text-sm font-medium text-gray-600 sm:flex">
-          <a href="#product" className="hover:text-gray-900">
+          <a href="/#product" className="hover:text-gray-900">
             Product
           </a>
-          <a href="#how-it-works" className="hover:text-gray-900">
+          <Link to="/webhooks" className="hover:text-gray-900">
+            Webhooks
+          </Link>
+          <a href="/#how-it-works" className="hover:text-gray-900">
             How it works
           </a>
-          <a href="#reliability" className="hover:text-gray-900">
+          <a href="/#reliability" className="hover:text-gray-900">
             Reliability
           </a>
         </div>

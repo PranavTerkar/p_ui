@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import * as api from "./lib/api";
 import type { AuthUser } from "./lib/api";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import LandingPage from "./components/LandingPage";
+import WebhooksPage from "./components/WebhooksPage";
 import LoginForm from "./components/LoginForm";
 import RegisterForm from "./components/RegisterForm";
 import Dashboard from "./components/Dashboard";
@@ -28,9 +29,20 @@ function loadSession(): Session | null {
 
 function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    api.setSessionExpiredHandler(() => {
+      localStorage.removeItem(STORAGE_KEY);
+      setSession(null);
+      setSessionExpired(true);
+      navigate("/login");
+    });
+  }, [navigate]);
+
   const handleLogin = async (email: string, password: string) => {
+    setSessionExpired(false);
     const res = await api.login(email, password);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(res));
     setSession(res);
@@ -56,6 +68,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/landing" element={<Navigate to="/" replace />} />
+          <Route path="/webhooks" element={<WebhooksPage />} />
 
           <Route
             path="/login"
@@ -63,7 +76,12 @@ function App() {
               session ? (
                 <Navigate to="/dashboard" replace />
               ) : (
-                <div className="flex items-center justify-center px-4 py-16">
+                <div className="flex flex-col items-center justify-center px-4 py-16">
+                  {sessionExpired && (
+                    <div className="mb-4 w-full max-w-sm rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-800">
+                      Your session expired. Please log in again.
+                    </div>
+                  )}
                   <LoginForm onSubmit={handleLogin} onSwitchToRegister={() => navigate("/register")} />
                 </div>
               )
