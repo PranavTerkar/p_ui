@@ -61,7 +61,7 @@ function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-950">
       <Navbar isAuthenticated={!!session} />
 
       <main className="flex-1">
@@ -78,7 +78,7 @@ function App() {
               ) : (
                 <div className="flex flex-col items-center justify-center px-4 py-16">
                   {sessionExpired && (
-                    <div className="mb-4 w-full max-w-sm rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-800">
+                    <div className="mb-4 w-full max-w-sm rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
                       Your session expired. Please log in again.
                     </div>
                   )}

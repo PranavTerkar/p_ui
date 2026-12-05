@@ -26,32 +26,32 @@ function CreateApiKeyForm({ organizationName, onSubmit }: CreateApiKeyFormProps)
 
   return (
     <div className="w-full">
-      <p className="text-sm text-gray-600">
-        No API key yet for <span className="font-medium text-gray-900">{organizationName}</span>.
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        No API key yet for <span className="font-medium text-gray-900 dark:text-gray-100">{organizationName}</span>.
         Create one to authenticate requests to{" "}
-        <code className="rounded bg-gray-100 px-1">POST /v1/events</code>.
+        <code className="rounded bg-gray-100 px-1 dark:bg-gray-800">POST /v1/events</code>.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-4 rounded-lg border border-gray-100 bg-white p-6 shadow-sm">
+      <form onSubmit={handleSubmit} className="mt-4 rounded-lg border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         {error && (
-          <div className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>
+          <div className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</div>
         )}
 
         <label className="block mb-4">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Key name</span>
+          <span className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Key name</span>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-800"
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:ring-gray-400"
           />
         </label>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-gray-900 py-2 text-white font-medium disabled:opacity-50"
+          className="w-full rounded-md bg-gray-900 py-2 text-white font-medium disabled:opacity-50 dark:bg-white dark:text-gray-900"
         >
           {loading ? "Creating..." : "Create API key"}
         </button>

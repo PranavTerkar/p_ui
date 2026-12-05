@@ -94,15 +94,15 @@ function Dashboard({ token, user, onLogout }: DashboardProps) {
     <div className="w-full max-w-3xl">
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Welcome, {user.name}</h1>
-          <p className="text-sm text-gray-500">Signed in as {user.email}</p>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Welcome, {user.name}</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Signed in as {user.email}</p>
         </div>
         <div className="flex items-center gap-3">
           {organization && (
             <button
               onClick={() => setShowSettings(true)}
               aria-label="Settings"
-              className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+              className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
                 <path
@@ -118,14 +118,14 @@ function Dashboard({ token, user, onLogout }: DashboardProps) {
               </svg>
             </button>
           )}
-          <button onClick={onLogout} className="text-sm font-medium text-gray-600 underline">
+          <button onClick={onLogout} className="text-sm font-medium text-gray-600 underline dark:text-gray-400">
             Log out
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>
+        <div className="mb-6 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</div>
       )}
 
       <div className="flex justify-center">
