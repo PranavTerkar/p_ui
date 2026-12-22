@@ -81,11 +81,6 @@ export const register = (name: string, email: string, password: string) =>
     body: JSON.stringify({ name, email, password }),
   });
 
-export const getUsers = (token: string) =>
-  request<AuthUser[]>(API_BASE, "/users", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
 // --- Dashboard-side management (JWT-authenticated) ---
 
 export const createOrganization = (token: string, name: string) =>
