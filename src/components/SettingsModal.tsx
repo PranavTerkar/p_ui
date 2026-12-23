@@ -1,28 +1,27 @@
 import CreateApiKeyForm from "./CreateApiKeyForm";
-import ApiKeyPanel from "./ApiKeyPanel";
-import type { Organization } from "../lib/api";
-
-type ApiKeyMeta = {
-  id: string;
-  name: string;
-  created_at: string;
-};
+import ApiKeysPanel from "./ApiKeysPanel";
+import type { ApiKey, ApiKeyCreated, Organization } from "../lib/api";
 
 type SettingsModalProps = {
   organization: Organization;
-  apiKeyMeta: ApiKeyMeta | null;
-  rawApiKey: string | null;
-  onCreateFirstKey: (name: string) => Promise<void>;
-  onCreateNewKey: () => void;
+  // null until the list has loaded.
+  apiKeys: ApiKey[] | null;
+  apiKeysError: string | null;
+  createdKey: ApiKeyCreated | null;
+  onCreateKey: (name: string) => Promise<void>;
+  onRevokeKey: (id: string) => Promise<void>;
+  onRetryKeys: () => void;
   onClose: () => void;
 };
 
 function SettingsModal({
   organization,
-  apiKeyMeta,
-  rawApiKey,
-  onCreateFirstKey,
-  onCreateNewKey,
+  apiKeys,
+  apiKeysError,
+  createdKey,
+  onCreateKey,
+  onRevokeKey,
+  onRetryKeys,
   onClose,
 }: SettingsModalProps) {
   return (
@@ -58,12 +57,28 @@ function SettingsModal({
           </section>
 
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500">API key</h3>
-            <div className="mt-2">
-              {apiKeyMeta ? (
-                <ApiKeyPanel apiKeyMeta={apiKeyMeta} rawApiKey={rawApiKey} onCreateNew={onCreateNewKey} />
-              ) : (
-                <CreateApiKeyForm organizationName={organization.name} onSubmit={onCreateFirstKey} />
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-500">API keys</h3>
+            <div className="mt-2 space-y-4">
+              {apiKeysError && (
+                <div className="flex items-center justify-between gap-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+                  <span>Couldn't load your API keys: {apiKeysError}</span>
+                  <button onClick={onRetryKeys} className="shrink-0 font-medium underline">
+                    Try again
+                  </button>
+                </div>
+              )}
+              {!apiKeys && !apiKeysError && (
+                <p className="text-sm text-gray-500 dark:text-gray-400">Loading API keys...</p>
+              )}
+              {apiKeys && (apiKeys.length > 0 || createdKey) && (
+                <ApiKeysPanel apiKeys={apiKeys} createdKey={createdKey} onRevoke={onRevokeKey} />
+              )}
+              {apiKeys && (
+                <CreateApiKeyForm
+                  organizationName={organization.name}
+                  isFirstKey={apiKeys.length === 0}
+                  onSubmit={onCreateKey}
+                />
               )}
             </div>
           </section>

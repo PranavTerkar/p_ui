@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import ComingSoonBadge from "./ComingSoonBadge";
 
 const replaces = [
   "Webhook endpoint",
@@ -13,41 +14,49 @@ const replaces = [
 const features = [
   {
     title: "Asynchronous delivery",
+    comingSoon: true,
     description:
       "Send an event, get a 202 back immediately. DevFlow handles delivery to every matching endpoint in the background.",
   },
   {
     title: "Automatic retries & DLQ",
+    comingSoon: true,
     description:
       "Transient failures are retried on a backoff schedule. Permanent failures land in a dead-letter queue instead of vanishing.",
   },
   {
     title: "Delivery history & replay",
+    comingSoon: true,
     description:
       "Every attempt is recorded — status code, latency, response. Replay any failed event with one click.",
   },
   {
     title: "Webhook signing",
+    comingSoon: true,
     description:
       "Every outgoing request is HMAC-signed with a timestamp, so your customers can verify authenticity and reject replays.",
   },
   {
     title: "Rate limiting",
+    comingSoon: false,
     description:
-      "Per-tenant and per-endpoint limits mean one slow or broken endpoint can never exhaust shared delivery capacity.",
+      "Every API key has its own request limit, so one runaway client can't use up the capacity everyone shares.",
   },
   {
     title: "Idempotency keys",
+    comingSoon: false,
     description:
       "Send the same request twice with the same key and get the same event once — no accidental duplicate processing on your side.",
   },
   {
     title: "Multi-tenant by design",
+    comingSoon: false,
     description:
-      "Organizations, API keys, and endpoints are fully isolated per tenant from day one.",
+      "Every API key and event belongs to one organization, and organizations can't see each other's data.",
   },
   {
     title: "API performance metrics",
+    comingSoon: true,
     description:
       "See delivery success rates, latency, and endpoint health without wiring up your own observability stack.",
   },
@@ -56,18 +65,22 @@ const features = [
 const steps = [
   {
     title: "Send an event",
+    comingSoon: false,
     description: "POST /v1/events with your payload. DevFlow validates, stores it, and returns 202 immediately.",
   },
   {
     title: "We fan it out",
+    comingSoon: true,
     description: "The event is matched against every subscribed endpoint and queued for independent delivery.",
   },
   {
     title: "Delivery, with retries",
+    comingSoon: true,
     description: "Each endpoint gets its own delivery with automatic retries on failure — 5xx, timeouts, and 429s are handled for you.",
   },
   {
     title: "Inspect and replay",
+    comingSoon: true,
     description: "Watch delivery history in real time. If something reaches the DLQ, replay it once the issue is fixed.",
   },
 ];
@@ -95,9 +108,9 @@ function LandingPage() {
             <br className="hidden lg:block" /> We'll reliably deliver them.
           </h1>
           <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
-            DevFlow is a developer platform for reliable webhook and event delivery, with retries,
-            dead-letter handling, replay, signing, and API performance monitoring built in — so you
-            don't have to build it yourself.
+            DevFlow is a developer platform for reliable webhook and event delivery, so you don't have
+            to build it yourself. Sending events works today; delivery to your endpoints, with
+            retries, replay, signing, and monitoring, is coming soon.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
             <Link
@@ -146,8 +159,8 @@ function LandingPage() {
             Stop rebuilding the same webhook infrastructure
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-gray-300">
-            Every team that ships webhooks ends up building the same seven things. DevFlow replaces
-            all of it.
+            Every team that ships webhooks ends up building the same seven things. DevFlow is
+            being built to replace all of it.
           </p>
           <div className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2">
             {replaces.map((item) => (
@@ -167,13 +180,18 @@ function LandingPage() {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Everything delivery needs, built in</h2>
           <p className="mt-3 text-gray-600 dark:text-gray-400">
-            One platform for accepting, delivering, retrying, and monitoring every event you send.
+            One platform to accept, deliver, retry, and monitor every event you send. Features still being built are marked.
           </p>
         </div>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
             <div key={f.title} className="rounded-lg border border-gray-100 p-6 shadow-sm dark:border-gray-800">
               <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{f.title}</h3>
+              {f.comingSoon && (
+                <div className="mt-2">
+                  <ComingSoonBadge />
+                </div>
+              )}
               <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{f.description}</p>
             </div>
           ))}
@@ -196,6 +214,11 @@ function LandingPage() {
                   {i + 1}
                 </div>
                 <h3 className="mt-4 text-base font-semibold text-gray-900 dark:text-gray-100">{step.title}</h3>
+                {step.comingSoon && (
+                  <div className="mt-2">
+                    <ComingSoonBadge />
+                  </div>
+                )}
                 <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{step.description}</p>
               </div>
             ))}
@@ -207,15 +230,16 @@ function LandingPage() {
       <section id="reliability" className="mx-auto max-w-6xl px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+            <ComingSoonBadge />
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
               At-least-once delivery, honestly explained
             </h2>
             <p className="mt-4 text-gray-600 dark:text-gray-400">
-              DevFlow guarantees your event will be delivered — but a crash between sending the request
+              DevFlow will retry until your event is delivered or the attempts run out — but a crash between sending the request
               and recording success means a duplicate is possible. We don't pretend otherwise.
             </p>
             <p className="mt-3 text-gray-600 dark:text-gray-400">
-              Every request carries a stable event and delivery ID, so your webhook handler can be
+              Every request will carry a stable event and delivery ID, so your webhook handler can be
               idempotent and safely ignore duplicates. It's the same tradeoff every reliable delivery
               system makes — we just tell you about it upfront.
             </p>
@@ -226,7 +250,7 @@ function LandingPage() {
             </ul>
           </div>
           <div className="rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Default retry schedule</h3>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Planned retry schedule</h3>
             <ul className="mt-4 divide-y divide-gray-100 dark:divide-gray-800">
               {retryTiers.map((tier) => (
                 <li key={tier.attempt} className="flex items-center justify-between py-2 text-sm">
