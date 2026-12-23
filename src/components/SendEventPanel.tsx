@@ -17,6 +17,21 @@ function newIdempotencyKey() {
   return crypto.randomUUID();
 }
 
+// Matches the body the API expects, on one line. While the payload is not valid
+// JSON it is shown as typed, so the example still follows along.
+function curlBody(type: string, payloadText: string) {
+  try {
+    return JSON.stringify({ type, payload: JSON.parse(payloadText) });
+  } catch {
+    return `{"type":${JSON.stringify(type)},"payload":${payloadText.trim()}}`;
+  }
+}
+
+// Makes any text safe inside single quotes in a shell.
+function shellQuote(text: string) {
+  return `'${text.replace(/'/g, `'\\''`)}'`;
+}
+
 function SendEventPanel({ apiKey, onSent }: SendEventPanelProps) {
   const [type, setType] = useState(DEFAULT_TYPE);
   const [payloadText, setPayloadText] = useState(DEFAULT_PAYLOAD);
@@ -58,8 +73,8 @@ function SendEventPanel({ apiKey, onSent }: SendEventPanelProps) {
   const curl = `curl -i https://your-devflow-host/v1/events \\
   -H "Authorization: Bearer ${apiKey}" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: ${idempotencyKey}" \\
-  -d '${payloadText.replace(/\n\s*/g, " ").trim()}'`;
+  -H ${shellQuote(`Idempotency-Key: ${idempotencyKey}`)} \\
+  -d ${shellQuote(curlBody(type, payloadText))}`;
 
   return (
     <div className="w-full max-w-2xl">

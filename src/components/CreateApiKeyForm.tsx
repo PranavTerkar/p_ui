@@ -3,10 +3,11 @@ import type { FormEvent } from "react";
 
 type CreateApiKeyFormProps = {
   organizationName: string;
+  isFirstKey: boolean;
   onSubmit: (name: string) => Promise<void>;
 };
 
-function CreateApiKeyForm({ organizationName, onSubmit }: CreateApiKeyFormProps) {
+function CreateApiKeyForm({ organizationName, isFirstKey, onSubmit }: CreateApiKeyFormProps) {
   const [name, setName] = useState("Default key");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -27,9 +28,16 @@ function CreateApiKeyForm({ organizationName, onSubmit }: CreateApiKeyFormProps)
   return (
     <div className="w-full">
       <p className="text-sm text-gray-600 dark:text-gray-400">
-        No API key yet for <span className="font-medium text-gray-900 dark:text-gray-100">{organizationName}</span>.
-        Create one to authenticate requests to{" "}
-        <code className="rounded bg-gray-100 px-1 dark:bg-gray-800">POST /v1/events</code>.
+        {isFirstKey ? (
+          <>
+            No active API key for{" "}
+            <span className="font-medium text-gray-900 dark:text-gray-100">{organizationName}</span>. Create
+            one to authenticate requests to{" "}
+            <code className="rounded bg-gray-100 px-1 dark:bg-gray-800">POST /v1/events</code>.
+          </>
+        ) : (
+          "Create another key. Your existing keys keep working until you revoke them."
+        )}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 rounded-lg border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">

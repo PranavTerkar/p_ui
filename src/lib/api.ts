@@ -28,6 +28,15 @@ export type ApiKeyCreated = {
   key: string;
 };
 
+export type ApiKey = {
+  id: string;
+  organization_id: string;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
 export type IngestedEvent = {
   id: string;
   type: string;
@@ -90,11 +99,27 @@ export const createOrganization = (token: string, name: string) =>
     body: JSON.stringify({ name }),
   });
 
+export const listOrganizations = (token: string) =>
+  request<Organization[]>(V1_BASE, "/organizations", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
 export const createApiKey = (token: string, organizationId: string, name: string) =>
   request<ApiKeyCreated>(V1_BASE, "/api-keys", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({ organizationId, name }),
+  });
+
+export const listApiKeys = (token: string, organizationId: string) =>
+  request<ApiKey[]>(V1_BASE, `/api-keys?organizationId=${encodeURIComponent(organizationId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const revokeApiKey = (token: string, id: string) =>
+  request<unknown>(V1_BASE, `/api-keys/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
   });
 
 export type EventRecord = {

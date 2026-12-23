@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import ComingSoonBadge from "./ComingSoonBadge";
 
 const requestExample = `curl -i https://api.devflow.dev/v1/events \\
   -H "Authorization: Bearer dfk_your_api_key" \\
@@ -60,8 +61,8 @@ function WebhooksPage() {
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
           One endpoint — <code className="rounded bg-gray-100 px-1 dark:bg-gray-800">POST /v1/events</code> — gets you
-          authenticated ingestion, rate limiting, idempotency, durable storage, async fan-out,
-          automatic retries, dead-letter handling, and signed delivery.
+          authenticated ingestion, rate limiting, idempotency, and durable storage today. Fan-out,
+          automatic retries, dead-letter handling, and signed delivery are coming soon.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
@@ -85,7 +86,7 @@ function WebhooksPage() {
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Send an event</h2>
           <p className="mt-3 text-gray-600 dark:text-gray-400">
             Authenticate with an API key, optionally attach an idempotency key, and you're done.
-            The response returns immediately — delivery happens in the background.
+            The response returns as soon as your event is safely stored.
           </p>
         </div>
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -109,9 +110,10 @@ function WebhooksPage() {
         <div className="mx-auto max-w-6xl px-4">
           <div className="grid gap-10 lg:grid-cols-2">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Every delivery is signed</h2>
+              <ComingSoonBadge />
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Every delivery will be signed</h2>
               <p className="mt-4 text-gray-600 dark:text-gray-400">
-                Each outgoing webhook carries an event ID, a timestamp, and an HMAC signature over
+                Each outgoing webhook will carry an event ID, a timestamp, and an HMAC signature over
                 the raw request body — so your endpoint can verify it actually came from DevFlow
                 and reject stale or replayed requests.
               </p>
@@ -143,9 +145,12 @@ function WebhooksPage() {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-2">
           <div className="rounded-xl border border-gray-200 p-6 dark:border-gray-800">
-            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Automatic retries, then DLQ</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Automatic retries, then DLQ</h3>
+              <ComingSoonBadge />
+            </div>
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              5xx, timeouts, and 429s are retried on backoff. 400/401/403/404/422 fail fast — no
+              5xx, timeouts, and 429s will be retried on backoff. 400/401/403/404/422 will fail fast — no
               point retrying a request that will never succeed.
             </p>
             <ul className="mt-4 divide-y divide-gray-100 dark:divide-gray-800">
@@ -166,12 +171,12 @@ function WebhooksPage() {
               your client retries after a timeout.
             </p>
             <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-              Reuse a key with a <span className="font-medium text-gray-900 dark:text-gray-100">different</span> payload
+              Reuse a key with a <span className="font-medium text-gray-900 dark:text-gray-100">different</span> event type or payload
               and DevFlow rejects it with a 409, rather than silently guessing which one you meant.
             </p>
             <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-              Delivery to your endpoint is still at-least-once — DevFlow guarantees your event is
-              never lost, and gives you the IDs to make your own handler idempotent too.
+              Delivery to your endpoint, once available, will be at-least-once, with stable IDs so you
+              can make your own handler idempotent too.
             </p>
           </div>
         </div>

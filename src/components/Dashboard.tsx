@@ -1,10 +1,8 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import * as api from "../lib/api";
-import type { AuthUser, EventRecord, Organization } from "../lib/api";
+import type { AuthUser, Organization } from "../lib/api";
 import CreateOrganizationForm from "./CreateOrganizationForm";
-import SettingsModal from "./SettingsModal";
-import SendEventPanel from "./SendEventPanel";
-import EventsTable from "./EventsTable";
+import OrganizationDashboard from "./OrganizationDashboard";
 
 type DashboardProps = {
   token: string;
@@ -12,82 +10,52 @@ type DashboardProps = {
   onLogout: () => void;
 };
 
-type ApiKeyMeta = {
-  id: string;
-  name: string;
-  created_at: string;
-};
-
-function orgStorageKey(userId: number) {
-  return `devflow_org_${userId}`;
-}
-
-function apiKeyStorageKey(userId: number) {
-  return `devflow_apikey_${userId}`;
-}
-
-function loadJSON<T>(key: string): T | null {
-  const raw = localStorage.getItem(key);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
+// Only remembers which organization was open last. The list itself always
+// comes from the API, so it is the same on every device.
+function selectedOrgStorageKey(userId: number) {
+  return `devflow_selected_org_${userId}`;
 }
 
 function Dashboard({ token, user, onLogout }: DashboardProps) {
-  const [organization, setOrganization] = useState<Organization | null>(() =>
-    loadJSON<Organization>(orgStorageKey(user.id))
+  const [organizations, setOrganizations] = useState<Organization[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    localStorage.getItem(selectedOrgStorageKey(user.id))
   );
-  const [apiKeyMeta, setApiKeyMeta] = useState<ApiKeyMeta | null>(() =>
-    loadJSON<ApiKeyMeta>(apiKeyStorageKey(user.id))
-  );
-  // The raw secret only ever lives in memory for this tab, right after
-  // creation — it is never persisted, matching "shown once" (docs/api.md).
-  const [rawApiKey, setRawApiKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
-  const [events, setEvents] = useState<EventRecord[]>([]);
-  const [eventsLoading, setEventsLoading] = useState(false);
-  const [eventsError, setEventsError] = useState<string | null>(null);
 
-  const fetchEvents = useCallback(async () => {
-    if (!organization) return;
-    setEventsLoading(true);
-    setEventsError(null);
-    try {
-      const list = await api.listEvents(token, organization.id);
-      setEvents(list);
-    } catch (err) {
-      setEventsError(err instanceof Error ? err.message : "Failed to load events");
-    } finally {
-      setEventsLoading(false);
-    }
-  }, [token, organization]);
+  const organization = organizations?.find((org) => org.id === selectedId) ?? organizations?.[0] ?? null;
 
   useEffect(() => {
-    fetchEvents();
-  }, [fetchEvents]);
+    let ignore = false;
+    api.listOrganizations(token).then(
+      (list) => {
+        if (!ignore) setOrganizations(list);
+      },
+      (err) => {
+        if (!ignore) setError(err instanceof Error ? err.message : "Failed to load your organizations");
+      }
+    );
+    return () => {
+      ignore = true;
+    };
+  }, [token, attempt]);
+
+  const retry = () => {
+    setError(null);
+    setAttempt((n) => n + 1);
+  };
+
+  const selectOrganization = (id: string) => {
+    localStorage.setItem(selectedOrgStorageKey(user.id), id);
+    setSelectedId(id);
+  };
 
   const handleCreateOrganization = async (name: string) => {
     const org = await api.createOrganization(token, name);
-    localStorage.setItem(orgStorageKey(user.id), JSON.stringify(org));
-    setOrganization(org);
-  };
-
-  const handleCreateApiKey = async (name: string) => {
-    if (!organization) return;
-    const created = await api.createApiKey(token, organization.id, name);
-    const meta: ApiKeyMeta = { id: created.id, name: created.name, created_at: created.created_at };
-    localStorage.setItem(apiKeyStorageKey(user.id), JSON.stringify(meta));
-    setApiKeyMeta(meta);
-    setRawApiKey(created.key);
-  };
-
-  const handleCreateNewKey = () => {
-    if (!apiKeyMeta) return;
-    handleCreateApiKey(apiKeyMeta.name).catch((err) => setError(err.message));
+    selectOrganization(org.id);
+    setOrganizations((current) => [...(current ?? []), org]);
   };
 
   return (
@@ -98,6 +66,20 @@ function Dashboard({ token, user, onLogout }: DashboardProps) {
           <p className="text-sm text-gray-500 dark:text-gray-400">Signed in as {user.email}</p>
         </div>
         <div className="flex items-center gap-3">
+          {organization && organizations && organizations.length > 1 && (
+            <select
+              aria-label="Organization"
+              value={organization.id}
+              onChange={(e) => selectOrganization(e.target.value)}
+              className="max-w-48 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            >
+              {organizations.map((org) => (
+                <option key={org.id} value={org.id}>
+                  {org.name}
+                </option>
+              ))}
+            </select>
+          )}
           {organization && (
             <button
               onClick={() => setShowSettings(true)}
@@ -125,39 +107,32 @@ function Dashboard({ token, user, onLogout }: DashboardProps) {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</div>
+        <div className="mb-6 flex items-center justify-between gap-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          <span>Couldn't load your organizations: {error}</span>
+          <button onClick={retry} className="shrink-0 font-medium underline">
+            Try again
+          </button>
+        </div>
       )}
 
       <div className="flex justify-center">
-        {!organization && (
-          <CreateOrganizationForm
-            onSubmit={(name) => handleCreateOrganization(name).catch((err) => setError(err.message))}
-          />
+        {!organizations && !error && (
+          <p className="py-10 text-sm text-gray-500 dark:text-gray-400">Loading your organizations...</p>
         )}
+
+        {/* Only offered once we know there are none, not while loading or after an error. */}
+        {organizations?.length === 0 && <CreateOrganizationForm onSubmit={handleCreateOrganization} />}
 
         {organization && (
-          <div className="w-full max-w-2xl space-y-10">
-            <SendEventPanel apiKey={rawApiKey} onSent={fetchEvents} />
-            <EventsTable
-              events={events}
-              loading={eventsLoading}
-              error={eventsError}
-              onRefresh={fetchEvents}
-            />
-          </div>
+          <OrganizationDashboard
+            key={organization.id}
+            token={token}
+            organization={organization}
+            showSettings={showSettings}
+            onCloseSettings={() => setShowSettings(false)}
+          />
         )}
       </div>
-
-      {organization && showSettings && (
-        <SettingsModal
-          organization={organization}
-          apiKeyMeta={apiKeyMeta}
-          rawApiKey={rawApiKey}
-          onCreateFirstKey={(name) => handleCreateApiKey(name).catch((err) => setError(err.message))}
-          onCreateNewKey={handleCreateNewKey}
-          onClose={() => setShowSettings(false)}
-        />
-      )}
     </div>
   );
 }
