@@ -14,25 +14,25 @@ const replaces = [
 const features = [
   {
     title: "Asynchronous delivery",
-    comingSoon: true,
+    comingSoon: false,
     description:
       "Send an event, get a 202 back immediately. DevFlow handles delivery to every matching endpoint in the background.",
   },
   {
     title: "Automatic retries & DLQ",
-    comingSoon: true,
+    comingSoon: false,
     description:
       "Transient failures are retried on a backoff schedule. Permanent failures land in a dead-letter queue instead of vanishing.",
   },
   {
     title: "Delivery history & replay",
-    comingSoon: true,
+    comingSoon: false,
     description:
-      "Every attempt is recorded — status code, latency, response. Replay any failed event with one click.",
+      "Every attempt is recorded, with its status code and latency. Replay any failed event with one click.",
   },
   {
     title: "Webhook signing",
-    comingSoon: true,
+    comingSoon: false,
     description:
       "Every outgoing request is HMAC-signed with a timestamp, so your customers can verify authenticity and reject replays.",
   },
@@ -70,17 +70,17 @@ const steps = [
   },
   {
     title: "We fan it out",
-    comingSoon: true,
+    comingSoon: false,
     description: "The event is matched against every subscribed endpoint and queued for independent delivery.",
   },
   {
     title: "Delivery, with retries",
-    comingSoon: true,
+    comingSoon: false,
     description: "Each endpoint gets its own delivery with automatic retries on failure — 5xx, timeouts, and 429s are handled for you.",
   },
   {
     title: "Inspect and replay",
-    comingSoon: true,
+    comingSoon: false,
     description: "Watch delivery history in real time. If something reaches the DLQ, replay it once the issue is fixed.",
   },
 ];
@@ -91,7 +91,7 @@ const retryTiers = [
   { attempt: "Attempt 3", delay: "30 seconds" },
   { attempt: "Attempt 4", delay: "5 minutes" },
   { attempt: "Attempt 5", delay: "30 minutes" },
-  { attempt: "Attempt 6", delay: "Moved to DLQ" },
+  { attempt: "If that fails", delay: "Moved to DLQ" },
 ];
 
 function LandingPage() {
@@ -109,8 +109,8 @@ function LandingPage() {
           </h1>
           <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
             DevFlow is a developer platform for reliable webhook and event delivery, so you don't have
-            to build it yourself. Sending events works today; delivery to your endpoints, with
-            retries, replay, signing, and monitoring, is coming soon.
+            to build it yourself. Send an event once, and we sign it, deliver it to every subscribed
+            endpoint, and retry when one is down.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
             <Link
@@ -230,8 +230,7 @@ function LandingPage() {
       <section id="reliability" className="mx-auto max-w-6xl px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <ComingSoonBadge />
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+            <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
               At-least-once delivery, honestly explained
             </h2>
             <p className="mt-4 text-gray-600 dark:text-gray-400">
@@ -239,7 +238,7 @@ function LandingPage() {
               and recording success means a duplicate is possible. We don't pretend otherwise.
             </p>
             <p className="mt-3 text-gray-600 dark:text-gray-400">
-              Every request will carry a stable event and delivery ID, so your webhook handler can be
+              Every request carries a stable event and delivery ID, so your webhook handler can be
               idempotent and safely ignore duplicates. It's the same tradeoff every reliable delivery
               system makes — we just tell you about it upfront.
             </p>

@@ -64,6 +64,10 @@ function EndpointsPanel({ token, organizationId }: EndpointsPanelProps) {
     });
   };
 
+  const handleSendTest = async (id: string) => {
+    await api.sendTestEvent(token, id);
+  };
+
   const handleDelete = async (id: string) => {
     await api.deleteEndpoint(token, id);
     setEndpoints((current) => (current ?? []).filter((e) => e.id !== id));
@@ -84,8 +88,8 @@ function EndpointsPanel({ token, organizationId }: EndpointsPanelProps) {
         )}
       </div>
       <p className="text-sm text-gray-600 dark:text-gray-400">
-        Endpoints are the URLs DevFlow sends your events to. You can set them up now; delivery isn't
-        live yet, so nothing is sent to them for the moment.
+        Endpoints are the URLs DevFlow sends your events to. Failed deliveries are retried for about 35
+        minutes, and an endpoint that keeps failing is disabled.
       </p>
 
       {revealed && (
@@ -129,6 +133,8 @@ function EndpointsPanel({ token, organizationId }: EndpointsPanelProps) {
         <EndpointCard
           key={endpoint.id}
           endpoint={endpoint}
+          token={token}
+          onSendTest={() => handleSendTest(endpoint.id)}
           onUpdate={(changes) => handleUpdate(endpoint.id, changes)}
           onRotate={() => handleRotate(endpoint)}
           onDelete={() => handleDelete(endpoint.id)}
