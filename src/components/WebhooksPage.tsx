@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import ComingSoonBadge from "./ComingSoonBadge";
 
 const requestExample = `curl -i https://api.devflow.dev/v1/events \\
   -H "Authorization: Bearer dfk_your_api_key" \\
@@ -25,14 +24,16 @@ const responseExample = `HTTP/1.1 202 Accepted
 const outgoingHeaders = `POST https://your-endpoint.com/webhooks
 X-DevFlow-Event-ID: evt_9f2c3a1b
 X-DevFlow-Timestamp: 1755511452
-X-DevFlow-Signature: sha256=4b6f...e21a
+X-DevFlow-Signature: v1=4b6f...e21a
 
-{ "type": "payment.completed", "payload": { ... } }`;
+{ "type": "payment.completed", "data": { ... } }`;
 
 const verifySnippet = `signedPayload = timestamp + "." + rawRequestBody
-expectedSignature = HMAC_SHA256(endpointSecret, signedPayload)
+expected = "v1=" + hex(HMAC_SHA256(endpointSecret, signedPayload))
 
-if (!constantTimeEqual(expectedSignature, header["X-DevFlow-Signature"])) {
+// Two signatures, separated by a comma, while a secret is being rotated
+signatures = header["X-DevFlow-Signature"].split(",")
+if (!signatures.any(s => constantTimeEqual(expected, s))) {
   reject(401)
 }
 if (now() - timestamp > 5 minutes) {
@@ -45,7 +46,7 @@ const retryTiers = [
   { attempt: "Attempt 3", delay: "30 seconds" },
   { attempt: "Attempt 4", delay: "5 minutes" },
   { attempt: "Attempt 5", delay: "30 minutes" },
-  { attempt: "Attempt 6", delay: "Moved to DLQ" },
+  { attempt: "If that fails", delay: "Moved to DLQ" },
 ];
 
 function WebhooksPage() {
@@ -61,8 +62,8 @@ function WebhooksPage() {
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
           One endpoint — <code className="rounded bg-gray-100 px-1 dark:bg-gray-800">POST /v1/events</code> — gets you
-          authenticated ingestion, rate limiting, idempotency, and durable storage today. Fan-out,
-          automatic retries, dead-letter handling, and signed delivery are coming soon.
+          authenticated ingestion, rate limiting, idempotency, durable storage, fan-out,
+          signed delivery, automatic retries, and dead-letter handling.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
@@ -110,10 +111,9 @@ function WebhooksPage() {
         <div className="mx-auto max-w-6xl px-4">
           <div className="grid gap-10 lg:grid-cols-2">
             <div>
-              <ComingSoonBadge />
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Every delivery will be signed</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Every delivery is signed</h2>
               <p className="mt-4 text-gray-600 dark:text-gray-400">
-                Each outgoing webhook will carry an event ID, a timestamp, and an HMAC signature over
+                Each outgoing webhook carries an event ID, a timestamp, and an HMAC signature over
                 the raw request body — so your endpoint can verify it actually came from DevFlow
                 and reject stale or replayed requests.
               </p>
@@ -147,10 +147,9 @@ function WebhooksPage() {
           <div className="rounded-xl border border-gray-200 p-6 dark:border-gray-800">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Automatic retries, then DLQ</h3>
-              <ComingSoonBadge />
             </div>
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              5xx, timeouts, and 429s will be retried on backoff. 400/401/403/404/422 will fail fast — no
+              5xx, timeouts, and 429s are retried on backoff. 400/401/403/404/422 fail fast — no
               point retrying a request that will never succeed.
             </p>
             <ul className="mt-4 divide-y divide-gray-100 dark:divide-gray-800">

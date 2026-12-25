@@ -102,7 +102,14 @@ function OrganizationDashboard({
             is shown only once survives a look at the other tab. */}
         <div hidden={tab !== "events"} className="space-y-10">
           <SendEventPanel apiKey={createdKey?.key ?? null} onSent={fetchEvents} />
-          <EventsTable events={events} loading={eventsLoading} error={eventsError} onRefresh={fetchEvents} />
+          <EventsTable
+            token={token}
+            organizationId={organization.id}
+            events={events}
+            loading={eventsLoading}
+            error={eventsError}
+            onRefresh={fetchEvents}
+          />
         </div>
         <div hidden={tab !== "endpoints"}>
           <EndpointsPanel token={token} organizationId={organization.id} />

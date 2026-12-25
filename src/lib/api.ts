@@ -189,6 +189,57 @@ export const rotateEndpointSecret = (token: string, id: string) =>
     { method: "POST", headers: { Authorization: `Bearer ${token}` } }
   );
 
+export type DeliveryAttempt = {
+  number: number;
+  status: "PROCESSING" | "SUCCESS" | "FAILED" | "UNKNOWN";
+  httpStatus: number | null;
+  error: string | null;
+  durationMs: number | null;
+  startedAt: string;
+  completedAt: string | null;
+};
+
+export type Delivery = {
+  id: string;
+  eventId: string;
+  eventType: string;
+  endpointId: string;
+  endpointName: string;
+  endpointUrl: string;
+  status: "PENDING" | "PROCESSING" | "RETRYING" | "SUCCESS" | "FAILED" | "DLQ" | "CANCELLED";
+  isReplay: boolean;
+  attemptCount: number;
+  nextAttemptAt: string | null;
+  createdAt: string;
+  completedAt: string | null;
+  attempts: DeliveryAttempt[];
+};
+
+export const listDeliveries = (
+  token: string,
+  filter: { organizationId: string; eventId?: string; endpointId?: string }
+) => {
+  const query = new URLSearchParams({ organizationId: filter.organizationId });
+  if (filter.eventId) query.set("eventId", filter.eventId);
+  if (filter.endpointId) query.set("endpointId", filter.endpointId);
+  return request<Delivery[]>(V1_BASE, `/deliveries?${query}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+};
+
+export const replayEvent = (token: string, eventId: string, endpointId: string) =>
+  request<{ deliveryIds: string[] }>(V1_BASE, `/events/${encodeURIComponent(eventId)}/replay`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ endpointId }),
+  });
+
+export const sendTestEvent = (token: string, endpointId: string) =>
+  request<{ deliveryId: string }>(V1_BASE, `/endpoints/${encodeURIComponent(endpointId)}/test`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
 // --- Event ingestion (API-key-authenticated) ---
 
 export type SendEventInput = {

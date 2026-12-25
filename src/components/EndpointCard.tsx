@@ -1,9 +1,12 @@
 import { useState } from "react";
 import type { Endpoint, EndpointInput } from "../lib/api";
+import DeliveryList from "./DeliveryList";
 import EndpointForm from "./EndpointForm";
 
 type EndpointCardProps = {
   endpoint: Endpoint;
+  token: string;
+  onSendTest: () => Promise<void>;
   onUpdate: (changes: Partial<EndpointInput> & { status?: Endpoint["status"] }) => Promise<void>;
   onRotate: () => Promise<void>;
   onDelete: () => Promise<void>;
@@ -23,9 +26,10 @@ const confirmations = {
   },
 };
 
-function EndpointCard({ endpoint, onUpdate, onRotate, onDelete }: EndpointCardProps) {
+function EndpointCard({ endpoint, token, onSendTest, onUpdate, onRotate, onDelete }: EndpointCardProps) {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState<keyof typeof confirmations | null>(null);
+  const [showDeliveries, setShowDeliveries] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -117,6 +121,25 @@ function EndpointCard({ endpoint, onUpdate, onRotate, onDelete }: EndpointCardPr
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            onClick={() =>
+              run(async () => {
+                await onSendTest();
+                setShowDeliveries(true);
+              })
+            }
+            disabled={busy || !active}
+            className={buttonClass}
+          >
+            Send test
+          </button>
+          <button
+            onClick={() => setShowDeliveries((shown) => !shown)}
+            aria-expanded={showDeliveries}
+            className={buttonClass}
+          >
+            {showDeliveries ? "Hide deliveries" : "Show deliveries"}
+          </button>
           <button onClick={() => setEditing(true)} disabled={busy} className={buttonClass}>
             Edit
           </button>
@@ -137,6 +160,12 @@ function EndpointCard({ endpoint, onUpdate, onRotate, onDelete }: EndpointCardPr
           >
             Delete
           </button>
+        </div>
+      )}
+
+      {showDeliveries && (
+        <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <DeliveryList token={token} organizationId={endpoint.organizationId} endpointId={endpoint.id} />
         </div>
       )}
     </article>
