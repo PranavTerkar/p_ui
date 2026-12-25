@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import SignUpActions from "./SignUpActions";
 import ComingSoonBadge from "./ComingSoonBadge";
 
 const replaces = [
@@ -94,7 +94,7 @@ const retryTiers = [
   { attempt: "If that fails", delay: "Moved to DLQ" },
 ];
 
-function LandingPage() {
+function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
     <div>
       {/* Hero */}
@@ -112,13 +112,8 @@ function LandingPage() {
             to build it yourself. Send an event once, and we sign it, deliver it to every subscribed
             endpoint, and retry when one is down.
           </p>
-          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-            <Link
-              to="/register"
-              className="w-full rounded-md bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 sm:w-auto"
-            >
-              Get started for free
-            </Link>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+            <SignUpActions isAuthenticated={isAuthenticated} />
             <a
               href="#how-it-works"
               className="w-full rounded-md border border-gray-300 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 sm:w-auto"
@@ -126,7 +121,11 @@ function LandingPage() {
               See how it works
             </a>
           </div>
-          <p className="mt-3 text-xs text-gray-400 dark:text-gray-600">No credit card required. No login needed to look around.</p>
+          {!isAuthenticated && (
+            <p className="mt-3 text-xs text-gray-400 dark:text-gray-600">
+              No credit card required. No login needed to look around.
+            </p>
+          )}
         </div>
 
         <div className="flex-1">
@@ -266,20 +265,9 @@ function LandingPage() {
       <section className="mx-auto max-w-6xl px-4 pb-20">
         <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Ready to stop maintaining your own webhook stack?</h2>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Create an account and send your first event in minutes.</p>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{isAuthenticated ? "Your dashboard is ready." : "Create an account and send your first event in minutes."}</p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to="/register"
-              className="w-full rounded-md bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 sm:w-auto"
-            >
-              Get started for free
-            </Link>
-            <Link
-              to="/login"
-              className="w-full rounded-md border border-gray-300 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 sm:w-auto"
-            >
-              Log in
-            </Link>
+            <SignUpActions isAuthenticated={isAuthenticated} withLogin />
           </div>
         </div>
       </section>

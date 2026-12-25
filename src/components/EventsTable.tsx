@@ -30,7 +30,7 @@ function EventsTable({ token, organizationId, events, loading, error, onRefresh 
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Events</h2>
         <button
