@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { ApiKey, ApiKeyCreated } from "../lib/api";
+import { sectionPath } from "../lib/sections";
 
 type ApiKeysPanelProps = {
   apiKeys: ApiKey[];
@@ -62,6 +64,12 @@ function ApiKeysPanel({ apiKeys, createdKey, onRevoke }: ApiKeysPanelProps) {
             This is the only time this secret is shown — copy it now. DevFlow doesn't store the
             raw key, only a hash of it.
           </p>
+          <Link
+            to={sectionPath("events")}
+            className="mt-3 inline-block text-sm font-medium text-gray-900 underline dark:text-gray-100"
+          >
+            Send a test event with this key
+          </Link>
         </div>
       )}
 

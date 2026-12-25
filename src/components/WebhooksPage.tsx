@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import SignUpActions from "./SignUpActions";
 
 const requestExample = `curl -i https://api.devflow.dev/v1/events \\
   -H "Authorization: Bearer dfk_your_api_key" \\
@@ -49,7 +49,7 @@ const retryTiers = [
   { attempt: "If that fails", delay: "Moved to DLQ" },
 ];
 
-function WebhooksPage() {
+function WebhooksPage({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
     <div>
       {/* Hero */}
@@ -66,12 +66,7 @@ function WebhooksPage() {
           signed delivery, automatic retries, and dead-letter handling.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            to="/register"
-            className="w-full rounded-md bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 sm:w-auto"
-          >
-            Get started for free
-          </Link>
+          <SignUpActions isAuthenticated={isAuthenticated} />
           <a
             href="#example"
             className="w-full rounded-md border border-gray-300 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 sm:w-auto"
@@ -186,21 +181,12 @@ function WebhooksPage() {
         <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Try it with your own events</h2>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Create an account, generate an API key, and send your first event in minutes.
+            {isAuthenticated
+              ? "Send a test event from your dashboard."
+              : "Create an account, generate an API key, and send your first event in minutes."}
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to="/register"
-              className="w-full rounded-md bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 sm:w-auto"
-            >
-              Get started for free
-            </Link>
-            <Link
-              to="/login"
-              className="w-full rounded-md border border-gray-300 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 sm:w-auto"
-            >
-              Log in
-            </Link>
+            <SignUpActions isAuthenticated={isAuthenticated} withLogin />
           </div>
         </div>
       </section>

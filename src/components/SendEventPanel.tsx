@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import * as api from "../lib/api";
+import { sectionPath } from "../lib/sections";
 
 type SendEventPanelProps = {
   apiKey: string | null;
@@ -63,9 +65,12 @@ function SendEventPanel({ apiKey, onSent }: SendEventPanelProps) {
 
   if (!apiKey) {
     return (
-      <div className="w-full max-w-2xl rounded-lg border border-dashed border-gray-200 p-6 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-        Open Settings (top right) to create an API key before sending a test event — its secret is
-        only available in this browser right after creation.
+      <div className="w-full rounded-lg border border-dashed border-gray-300 p-6 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-400">
+        To send a test event from here,{" "}
+        <Link to={sectionPath("settings")} className="font-medium text-gray-900 underline dark:text-gray-100">
+          create an API key in Settings
+        </Link>
+        . Existing keys can't be used, because a key is only shown when it's created.
       </div>
     );
   }
@@ -77,7 +82,7 @@ function SendEventPanel({ apiKey, onSent }: SendEventPanelProps) {
   -d ${shellQuote(curlBody(type, payloadText))}`;
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full">
       <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Send a test event</h2>
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
         POST to <code className="rounded bg-gray-100 px-1 dark:bg-gray-800">/v1/events</code> and watch it get
