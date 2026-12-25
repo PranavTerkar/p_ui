@@ -1,7 +1,10 @@
 import { Fragment, useState } from "react";
 import type { EventRecord } from "../lib/api";
+import DeliveryList from "./DeliveryList";
 
 type EventsTableProps = {
+  token: string;
+  organizationId: string;
   events: EventRecord[];
   loading: boolean;
   error: string | null;
@@ -23,11 +26,11 @@ function StatusBadge({ status }: { status: EventRecord["status"] }) {
   );
 }
 
-function EventsTable({ events, loading, error, onRefresh }: EventsTableProps) {
+function EventsTable({ token, organizationId, events, loading, error, onRefresh }: EventsTableProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Events</h2>
         <button
@@ -102,6 +105,9 @@ function EventsTable({ events, loading, error, onRefresh }: EventsTableProps) {
                         <pre className="mt-2 max-h-48 overflow-auto rounded bg-gray-900 p-3 text-xs text-gray-100 dark:bg-black dark:text-gray-300">
                           {JSON.stringify(event.payload, null, 2)}
                         </pre>
+                        <div className="mt-4">
+                          <DeliveryList token={token} organizationId={organizationId} eventId={event.id} />
+                        </div>
                       </td>
                     </tr>
                   )}

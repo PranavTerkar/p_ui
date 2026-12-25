@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import * as api from "../lib/api";
 import type { ApiKey, ApiKeyCreated, EventRecord, Organization } from "../lib/api";
-import SettingsModal from "./SettingsModal";
+import type { SectionId } from "../lib/sections";
+import EndpointsPanel from "./EndpointsPanel";
+import SettingsPanel from "./SettingsPanel";
 import SendEventPanel from "./SendEventPanel";
 import EventsTable from "./EventsTable";
 
 type OrganizationDashboardProps = {
   token: string;
   organization: Organization;
-  showSettings: boolean;
-  onCloseSettings: () => void;
+  section: SectionId;
 };
 
 // Rendered with key={organization.id}, so switching organization starts from
@@ -17,8 +18,7 @@ type OrganizationDashboardProps = {
 function OrganizationDashboard({
   token,
   organization,
-  showSettings,
-  onCloseSettings,
+  section,
 }: OrganizationDashboardProps) {
   const [apiKeys, setApiKeys] = useState<ApiKey[] | null>(null);
   const [apiKeysError, setApiKeysError] = useState<string | null>(null);
@@ -57,8 +57,8 @@ function OrganizationDashboard({
 
   // Reloaded each time Settings opens, so "last used" is current.
   useEffect(() => {
-    if (showSettings) fetchApiKeys();
-  }, [showSettings, fetchApiKeys]);
+    if (section === "settings") fetchApiKeys();
+  }, [section, fetchApiKeys]);
 
   const handleCreateKey = async (name: string) => {
     setCreatedKey(await api.createApiKey(token, organization.id, name));
@@ -71,15 +71,26 @@ function OrganizationDashboard({
     await fetchApiKeys();
   };
 
+  // Sections are hidden rather than removed, so a half-written event or a secret
+  // that is shown only once survives a look at another section.
   return (
     <>
-      <div className="w-full max-w-2xl space-y-10">
+      <div hidden={section !== "events"} className="space-y-10">
         <SendEventPanel apiKey={createdKey?.key ?? null} onSent={fetchEvents} />
-        <EventsTable events={events} loading={eventsLoading} error={eventsError} onRefresh={fetchEvents} />
+        <EventsTable
+          token={token}
+          organizationId={organization.id}
+          events={events}
+          loading={eventsLoading}
+          error={eventsError}
+          onRefresh={fetchEvents}
+        />
       </div>
-
-      {showSettings && (
-        <SettingsModal
+      <div hidden={section !== "endpoints"}>
+        <EndpointsPanel token={token} organizationId={organization.id} />
+      </div>
+      <div hidden={section !== "settings"}>
+        <SettingsPanel
           organization={organization}
           apiKeys={apiKeys}
           apiKeysError={apiKeysError}
@@ -87,9 +98,8 @@ function OrganizationDashboard({
           onCreateKey={handleCreateKey}
           onRevokeKey={handleRevokeKey}
           onRetryKeys={fetchApiKeys}
-          onClose={onCloseSettings}
         />
-      )}
+      </div>
     </>
   );
 }
