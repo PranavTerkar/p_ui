@@ -1,73 +1,49 @@
-# React + TypeScript + Vite
+# DevFlow dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[![CI](https://github.com/PranavTerkar/p_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/PranavTerkar/p_ui/actions/workflows/ci.yml)
 
-Currently, two official plugins are available:
+The website and dashboard for DevFlow, which delivers webhooks reliably: signed,
+retried when an endpoint is down, and with a record of every attempt.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The API and the delivery worker, with the architecture, are in
+[p_backend](https://github.com/PranavTerkar/p_backend).
 
-## React Compiler
+![An event with its deliveries: one endpoint answered 500 at first and got it on the second attempt](docs/images/events.jpg)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## What you can do in it
 
-## Expanding the ESLint configuration
+- See every event, where it was delivered, and what each attempt returned
+- Send an event to an endpoint again
+- Add endpoints, choose their event types, and send them a test event
+- Rotate an endpoint's signing secret. The old one keeps working for 24 hours
+- Create and revoke API keys
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+![The endpoints page](docs/images/endpoints.jpg)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Run it
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Start the backend first, as described in
+[its README](https://github.com/PranavTerkar/p_backend#run-it). Then:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open http://localhost:5173. Vite passes `/api` and `/v1` on to the backend at
+http://localhost:3000.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+`npm run lint` and `npm run build` are the checks that run on every pull request.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Built with
+
+React 19, TypeScript, React Router 7, Tailwind CSS 3 and Vite 8.
+
+- `src/App.tsx`: routes and the login session
+- `src/components`: pages and their parts
+- `src/lib/api.ts`: every call to the backend
+
+## Deployment
+
+Vercel deploys `main` to https://p-ui-wine.vercel.app. The backend isn't hosted
+yet, so logging in only works when you run both on your own machine.
